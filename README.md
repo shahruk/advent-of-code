@@ -50,9 +50,15 @@ Generate a static HTML folder.
 
 ## Deployment
 
-I host this website on a shared hosting platform as a static HTML site. The website is automatically updated by Github actions when a new commit is pushed to the `release` branch. The Github runner executes `npm run build` and uploads the build files using SFTP to the hosting folder. This is configured in `.github/workflows/deploy-release.yml`
+The site is hosted on [Cloudflare Pages](https://pages.cloudflare.com/) as a static single-page app, connected directly to this GitHub repository. Every push to the `release` branch triggers a production deploy, and other branches get preview deploys.
 
-There is an `.htaccess` file in the `public/` folder that allows the single `index.html` to successfully render for all the puzzle URLs that will otherwise break on refresh because these routes only exist as React Router paths.
+Cloudflare Pages build settings:
+
+- Production branch: `release`
+- Build command: `npm run build`
+- Build output directory: `build/client`
+
+Because the build has no `404.html`, Cloudflare Pages automatically serves `index.html` for unknown paths, so puzzle URLs like `/day/1` work on refresh without any redirect rules.
 
 ## How to Run
 
