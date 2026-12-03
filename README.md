@@ -55,7 +55,6 @@ Cloudflare Pages build settings:
 
 Every page (the home page and each year/day) is pre-rendered to its own HTML file at build time, so puzzle URLs like `/2025/day/1` load directly and work on refresh. Unknown URLs fall back to `404.html`, which shows the site's "not found" page.
 
-
 ## AI Usage
 
 The initial 2025 application was completely written by hand. This year (2026) I used AI to update the website so there's less boilerplate when implementing each day's puzzles. The solutions continue to be written 100% by hand.
