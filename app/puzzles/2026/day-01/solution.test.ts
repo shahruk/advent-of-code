@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { partOne } from "./solution";
+import { partOne, partTwo } from "./solution";
 import { sampleInput } from ".";
 
 describe("Day one", () => {
@@ -10,6 +10,8 @@ describe("Day one", () => {
   });
 
   describe("partTwo", () => {
-    it.todo("returns the expected result for the sample");
+    it("returns the product of the three least common IDs in the sample", () => {
+      expect(partTwo(sampleInput).result).toEqual(193050);
+    });
   });
 });
