@@ -30,16 +30,16 @@ const metadata: PuzzleMetadata[] = [
     solution: partOne,
     prompt: \`
 --- Day ${day}: TODO ---
-TODO: describe the approach for part one.
 \`,
     sampleInput,
   },
   {
     srcUrl: \`https://adventofcode.com/${year}/day/${day}#part2\`,
     solution: partTwo,
+    prompt: \`
+--- Day ${day}: TODO ---
+\`,
     sampleInput,
-    prompt: \`--- Part Two ---
-TODO: describe the approach for part two.\`,
   },
 ];
 
@@ -47,19 +47,16 @@ export default metadata;
 `,
   "solution.ts": `import type { PuzzleSolutionMetadata } from "~/lib/types";
 
-export const partOne = (_userInput: string): PuzzleSolutionMetadata => {
-  throw new Error("Part one is not implemented yet.");
+export const partOne = (userInput: string): PuzzleSolutionMetadata => {
 };
 
-export const partTwo = (_userInput: string): PuzzleSolutionMetadata => {
-  throw new Error("Part two is not implemented yet.");
+export const partTwo = (userInput: string): PuzzleSolutionMetadata => {
 };
 `,
   "solution.test.ts": `import { describe, expect, it } from "vitest";
 import { partOne, partTwo } from "./solution";
 import { sampleInput } from ".";
 
-// Change \`it.todo\` to \`it\` and fill in the expected answer once a part is solved.
 describe("${year} day ${day}", () => {
   it.todo("partOne returns the expected result for the sample", () => {
     expect(partOne(sampleInput).result).toEqual(undefined);
