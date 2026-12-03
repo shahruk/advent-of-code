@@ -48,9 +48,15 @@ export default metadata;
   "solution.ts": `import type { PuzzleSolutionMetadata } from "~/lib/types";
 
 export const partOne = (userInput: string): PuzzleSolutionMetadata => {
+  const benchmark = performance.now();
+  let result = 0;
+  return { result, messages: [], benchmark: performance.now() - benchmark };
 };
 
-export const partTwo = (userInput: string): PuzzleSolutionMetadata => {
+export const partTwo = (_userInput: string): PuzzleSolutionMetadata => {
+  const benchmark = performance.now();
+  let result = 0;
+  return { result, messages: [], benchmark: performance.now() - benchmark };
 };
 `,
   "solution.test.ts": `import { describe, expect, it } from "vitest";
