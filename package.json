@@ -1,9 +1,9 @@
 {
-  "name": "advent-code-2026-web",
+  "name": "advent-of-code-web",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "react-router build",
+    "build": "react-router build && cp build/client/__spa-fallback.html build/client/404.html",
     "dev": "react-router dev",
     "start": "react-router-serve ./build/server/index.js",
     "typecheck": "react-router typegen && tsc",
@@ -12,7 +12,9 @@
     "format": "prettier --write . && eslint --fix .",
     "format:check": "prettier --check .",
     "test": "vitest",
-    "test:browser": "vitest --config=vitest.browser.config.ts"
+    "test:browser": "vitest --config=vitest.browser.config.ts",
+    "new-day": "node scripts/new-day.mjs",
+    "test:run": "vitest run"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",

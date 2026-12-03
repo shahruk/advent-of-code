@@ -4,8 +4,6 @@ import type { Route } from "./+types/root";
 import "./app.css";
 import { SidebarInset, SidebarProvider } from "./components/ui/sidebar";
 import { AppSidebar } from "./components/app-sidebar";
-import Home from "./routes/home";
-import PuzzleDayPage from "./routes/day/id";
 
 export const links: Route.LinksFunction = () => [
   // { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -26,7 +24,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>Advent of Code 2026 - Web Interface</title>
         <Meta />
         <Links />
       </head>

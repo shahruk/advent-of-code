@@ -1,56 +1,51 @@
-# Advent of Code 2026
+# Advent of Code
 
-Here is a collection of solutions for 2026 Advent of Code. All the code is open source and available to browse.
+My [Advent of Code](https://adventofcode.com/) solutions, starting with 2025, as a website where you can run each solution in your browser with your own puzzle input.
 
-This is my third year attempting AoC. I was greatly inspired by [Fredrik Fornwall's](https://aoc.fornwall.net/) online solution that allows you to plug in your input to get the answer.
-
-This code is hosted publicly on [my personal website](https://adventofcode2026.shahruk.com/).
+I was greatly inspired by [Fredrik Fornwall's](https://aoc.fornwall.net/) online solutions that let you plug in your input to get the answer.
 
 ## Code Architecture
 
-The website is built using [React Router and shadcn](https://ui.shadcn.com/docs/installation/react-router). The puzzle solutions can be found in their respective `app/puzzles/day-${number}` folder. Each puzzle folder contains the following files:
+The website is built with [React Router and shadcn](https://ui.shadcn.com/docs/installation/react-router). Each puzzle lives in `app/puzzles/<year>/day-<NN>/`, for example `app/puzzles/2025/day-01/`. Each folder contains:
 
-- `solution.ts` contains the solution code
-- `solution.test.ts` contains all the tests for the solution code
-- `index.ts` contains the puzzle metadata and default inputs shown on the website
+- `index.ts`: the puzzle metadata (title, write-up, puzzle link and sample input) shown on the website
+- `solution.ts`: the solution code
+- `solution.test.ts`: the tests for the solution code
 
-Each day's puzzle `solution.ts` will contain a `partOne` and `partTwo` function that accepts the user input and return an object containing a `result`, `messages`, and `benchmark` key.
+Puzzle folders are discovered automatically. Adding a folder adds the day to the sidebar, the home page and the build. There is no list to update.
 
-`result` contains the solution that can be entered on the Advent of Code website
+Each `solution.ts` exports a `partOne` and `partTwo` function that takes the puzzle input as a string and returns:
 
-`messages` sometimes contains logs that breakdown the solution step by step so the user can walk through the logic
+- `result`: the answer to enter on the Advent of Code website
+- `messages` (optional): log lines that walk through the solution step by step
+- `benchmark`: how long the solution took in milliseconds, which the website displays
 
-`benchmark` returns the solution runtime which is dependent on the user's browser and system performance
-
-## Artificial Intelligence (AI)
-
-As the author of this package I attest that none of the code was written by AI. This was an intentional decision to build an Advent of Code solution browser for my own curiosity and learnings.
+Solutions run in a Web Worker, so slow puzzles don't freeze the page and can be cancelled.
 
 ## Commands
 
-`npm run dev`
+| Command                                | What it does                                   |
+| -------------------------------------- | ---------------------------------------------- |
+| `npm run dev`                          | Start the development server                   |
+| `npm run new-day 3`                    | Create the files for day 3 of the current year |
+| `npm run new-day 2026 3`               | Create the files for day 3 of a specific year  |
+| `npm run test app/puzzles/2026/day-01` | Run the tests for one day in watch mode        |
+| `npm run test:run`                     | Run every test once                            |
+| `npm run format`                       | Run Prettier and ESLint fixes                  |
+| `npm run lint:fix`                     | Fix ESLint issues                              |
+| `npm run typecheck`                    | Check TypeScript types                         |
+| `npm run build`                        | Build the static site into `build/client`      |
 
-Start the webserver
+## Adding a day
 
-`npm run test app/puzzles/day-01/solution.test.ts`
-
-Run the tests for a specific day
-
-`npm run format`
-
-Run prettier and format the files
-
-`npm run lint:fix`
-
-Run eslint and fix the linting issues
-
-`npm run build`
-
-Generate a static HTML folder.
+1. Run `npm run new-day <day>`.
+2. Paste the example input into `sampleInput` in `index.ts` and replace the title and write-up placeholders.
+3. Write `partOne` and `partTwo` in `solution.ts`.
+4. In `solution.test.ts`, change `it.todo` to `it` and fill in the expected answers from the puzzle text.
 
 ## Deployment
 
-The site is hosted on [Cloudflare Pages](https://pages.cloudflare.com/) as a static single-page app, connected directly to this GitHub repository. Every push to the `release` branch triggers a production deploy, and other branches get preview deploys.
+The site is hosted on [Cloudflare Pages](https://pages.cloudflare.com/), connected directly to this GitHub repository. Every push to the `release` branch triggers a production deploy, and other branches get preview deploys.
 
 Cloudflare Pages build settings:
 
@@ -58,18 +53,4 @@ Cloudflare Pages build settings:
 - Build command: `npm run build`
 - Build output directory: `build/client`
 
-Because the build has no `404.html`, Cloudflare Pages automatically serves `index.html` for unknown paths, so puzzle URLs like `/day/1` work on refresh without any redirect rules.
-
-## How to Run
-
-For the most part, if you want to test a user input given by the Advent of Code website or modify the website you can run `npm run dev` and start editing. If you are looking to refactor the code and are using inputs such as those available publicly on the Advent of Code website you can write a test for that day's solution and run `npm run test ${path-to-test-file}`.
-
-## License
-
-Copyright (c) 2026 Shahruk Khan
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+Every page (the home page and each year/day) is pre-rendered to its own HTML file at build time, so puzzle URLs like `/2025/day/1` load directly and work on refresh. Unknown URLs fall back to `404.html`, which shows the site's "not found" page.
