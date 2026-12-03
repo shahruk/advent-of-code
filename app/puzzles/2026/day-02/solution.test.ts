@@ -20,7 +20,10 @@ describe("2026 day 2", () => {
     expect(partOne('vvvvvv').result).toEqual(35);
   });
 
-  it.todo("partTwo returns the expected result for the sample", () => {
-    expect(partTwo(sampleInput).result).toEqual(undefined);
+  it("partTwo returns the expected result for the sample", () => {
+    expect(partTwo('rybryb').result).toEqual(32);
+    expect(partTwo('vrvbvg').result).toEqual(33);
+    expect(partTwo('groovyyoyo').result).toEqual(55);
+    expect(partTwo('roygbvroygbvroygbv').result).toEqual(103);
   });
 });
