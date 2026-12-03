@@ -56,7 +56,7 @@ const lShape = `1,1
 
 describe("Advent of Code - Day 9", () => {
   describe("drawGrid", () => {
-    it.only("returns the correct value", () => {
+    it("returns the correct value", () => {
       const outerRectangle = `
 1,0
 18,0
