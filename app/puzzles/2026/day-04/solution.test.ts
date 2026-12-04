@@ -9,6 +9,8 @@ describe("2026 day 4", () => {
       expect(isRepeatingFragment("rgbrgbrgbr", "rgbrgbrgbr")).toEqual(true);
       expect(isRepeatingFragment("rgb", "?gbrg?rgb?")).toEqual(true);
       expect(isRepeatingFragment("rg", "?gbrg?rgb?")).toEqual(false);
+
+      expect(isRepeatingFragment("r?r", "?x?")).toEqual(true);
     });
   });
 
@@ -32,6 +34,19 @@ describe("2026 day 4", () => {
   });
 
   it.todo("partTwo returns the expected result for the sample", () => {
-    expect(partTwo(sampleInput).result).toEqual(undefined);
+    expect(partTwo(`rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r`).result).toEqual(16);
   });
 });
