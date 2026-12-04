@@ -79,7 +79,7 @@ describe("2026 day 3", () => {
     ).toEqual(30);
   });
 
-  it.only("partTwo returns the expected result for the sample", () => {
+  it("partTwo returns the expected result for the sample", () => {
     expect(partTwo(sampleInput).result).toEqual(1);
 
     expect(
