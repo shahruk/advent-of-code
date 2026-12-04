@@ -7,7 +7,7 @@ export const isRepeatingFragment = (needle: string, haystack: string): boolean =
     let needlePointer = pointer % needle.length;
     if (needle[needlePointer] == "?") {
       if (haystack[pointer] !== "?") {
-        needle = `${needle.slice(0, needlePointer)}${haystack[pointer]}${needle.slice(needlePointer + 1)}`
+        needle = `${needle.slice(0, needlePointer)}${haystack[pointer]}${needle.slice(needlePointer + 1)}`;
       }
       pointer++;
     } else if (haystack[pointer] == "?") pointer++;
@@ -64,7 +64,7 @@ export const findMinimumToComplete = (haystack: string): string[] => {
         result.push(candidate);
       }
     });
-    
+
     if (result.length) {
       i = haystack.length;
     }
@@ -86,7 +86,7 @@ export const partOne = (userInput: string): PuzzleSolutionMetadata => {
 
 export const partTwo = (userInput: string): PuzzleSolutionMetadata => {
   const benchmark = performance.now();
-  const answers = findMinimumToComplete(userInput.split('\n').join(''));
+  const answers = findMinimumToComplete(userInput.split("\n").join(""));
   const result = answers[0].length;
   return { result, messages: [], benchmark: performance.now() - benchmark };
 };
