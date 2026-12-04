@@ -5,7 +5,7 @@ export const isRepeatingFragment = (needle: string, haystack: string): boolean =
   let pointer = 0;
   while (pointer < haystack.length) {
     let needlePointer = pointer % needle.length;
-    if (haystack[pointer] !== '?' && needle[needlePointer] !== haystack[pointer]) {
+    if (haystack[pointer] !== "?" && needle[needlePointer] !== haystack[pointer]) {
       result = false;
       pointer = haystack.length;
     }
@@ -16,9 +16,9 @@ export const isRepeatingFragment = (needle: string, haystack: string): boolean =
 
 export const findKnownLetters = (str: string): string[] => {
   let results = [];
-  const known: {[key: string]: boolean} = {};
-  for(let i = 0; i < str.length; i++) {
-    if (str[i] !== '?' && !known[str[i]]) {
+  const known: { [key: string]: boolean } = {};
+  for (let i = 0; i < str.length; i++) {
+    if (str[i] !== "?" && !known[str[i]]) {
       known[str[i]] = true;
       results.push(str[i]);
     }
@@ -26,49 +26,47 @@ export const findKnownLetters = (str: string): string[] => {
   return results;
 };
 
-export const findMinimumToComplete =  (haystack: string): string[] => {
+export const findMinimumToComplete = (haystack: string): string[] => {
   let result: string[] = [];
   let knownLetters = findKnownLetters(haystack);
   let candidates: string[] = [];
-  if (!knownLetters.length) return ['r']
-  for(let i = 0; i < haystack.length; i++) {
+  if (!knownLetters.length) return ["r"];
+  for (let i = 0; i < haystack.length; i++) {
     let newCandidates: string[] = [];
-    if (haystack[i] === '?') {
+    if (haystack[i] === "?") {
       if (!candidates.length) {
-        knownLetters.map(letter => newCandidates.push(letter));
+        knownLetters.map((letter) => newCandidates.push(letter));
       } else {
-        candidates.map(candidate => {
-          knownLetters.map(letter => newCandidates.push(candidate + letter));
-        })
+        candidates.map((candidate) => {
+          knownLetters.map((letter) => newCandidates.push(candidate + letter));
+        });
       }
     } else {
       if (!candidates.length) {
         newCandidates.push(haystack[i]);
       } else {
-        candidates.map(candidate => {
+        candidates.map((candidate) => {
           newCandidates.push(candidate + haystack[i]);
         });
       }
     }
     candidates = newCandidates;
-    candidates.map(candidate => {
+    candidates.map((candidate) => {
       if (isRepeatingFragment(candidate, haystack)) {
         result.push(candidate);
       }
     });
     if (result.length) {
-      i = haystack.length
+      i = haystack.length;
     }
   }
 
-  
   return result;
 };
 
-
 export const partOne = (userInput: string): PuzzleSolutionMetadata => {
   const benchmark = performance.now();
-  let allStrings = userInput.split('\n');
+  let allStrings = userInput.split("\n");
   const result = allStrings.reduce((acc, str) => {
     const answers = findMinimumToComplete(str);
     if (answers[0]) acc += answers[0].length;

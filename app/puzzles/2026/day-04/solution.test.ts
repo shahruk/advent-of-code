@@ -3,32 +3,30 @@ import { findKnownLetters, findMinimumToComplete, isRepeatingFragment, partOne, 
 import { sampleInput } from ".";
 
 describe("2026 day 4", () => {
+  describe("isRepeatingFragment", () => {
+    it("returns true when a repeating fragment is valid ", () => {
+      expect(isRepeatingFragment("rgb", "rgbrgbrgbr")).toEqual(true);
+      expect(isRepeatingFragment("rgbrgbrgbr", "rgbrgbrgbr")).toEqual(true);
+      expect(isRepeatingFragment("rgb", "?gbrg?rgb?")).toEqual(true);
+      expect(isRepeatingFragment("rg", "?gbrg?rgb?")).toEqual(false);
+    });
+  });
 
-  describe('isRepeatingFragment', () => {
-    it('returns true when a repeating fragment is valid ', () => {
-      expect(isRepeatingFragment('rgb', 'rgbrgbrgbr')).toEqual(true);
-      expect(isRepeatingFragment('rgbrgbrgbr', 'rgbrgbrgbr')).toEqual(true);
-      expect(isRepeatingFragment('rgb', '?gbrg?rgb?')).toEqual(true);
-      expect(isRepeatingFragment('rg', '?gbrg?rgb?')).toEqual(false);
-    })
+  describe("findKnownLetters", () => {
+    it("returns known letters ", () => {
+      expect(findKnownLetters("rgbrgbrgbr")).toEqual(["r", "g", "b"]);
+    });
+  });
 
-  })
-
-  describe('findKnownLetters', () => {
-    it('returns known letters ', () => {
-      expect(findKnownLetters('rgbrgbrgbr')).toEqual(['r', 'g', 'b']);
-    })
-  })
-
-  describe('findMinimumToComplete', () => {
-    it('returns known letters ', () => {
-      expect(findMinimumToComplete('?rv')[0].length).toEqual(2);
-      expect(findMinimumToComplete('o??v???y')[0].length).toEqual(5);
-      expect(findMinimumToComplete('??bg?v??')[0].length).toEqual(4);
-      expect(findMinimumToComplete('??b?????')[0].length).toEqual(1);
-      expect(findMinimumToComplete('???')[0].length).toEqual(1);
-    })
-  })
+  describe("findMinimumToComplete", () => {
+    it("returns known letters ", () => {
+      expect(findMinimumToComplete("?rv")[0].length).toEqual(2);
+      expect(findMinimumToComplete("o??v???y")[0].length).toEqual(5);
+      expect(findMinimumToComplete("??bg?v??")[0].length).toEqual(4);
+      expect(findMinimumToComplete("??b?????")[0].length).toEqual(1);
+      expect(findMinimumToComplete("???")[0].length).toEqual(1);
+    });
+  });
   it("partOne returns the expected result for the sample", () => {
     expect(partOne(sampleInput).result).toEqual(16);
   });
