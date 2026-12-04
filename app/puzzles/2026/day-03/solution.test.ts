@@ -5,23 +5,29 @@ import { sampleInput } from ".";
 describe("2026 day 3", () => {
   it("partOne returns the expected result for the sample", () => {
     expect(partOne(sampleInput).result).toEqual(1);
-    expect(partOne(`.#..#
+    expect(
+      partOne(`.#..#
 .....
 .....
 .#..#
-.....`).result).toEqual(1);
+.....`).result
+    ).toEqual(1);
 
-    expect(partOne(`.....
+    expect(
+      partOne(`.....
 .....
 .##..
 .##..
-.....`).result).toEqual(1);
+.....`).result
+    ).toEqual(1);
 
-    expect(partOne(`#.###
+    expect(
+      partOne(`#.###
 .##.#
 ##.##
 .#.#.
-.##.#`).result).toEqual(1);
+.##.#`).result
+    ).toEqual(1);
 
     expect(
       partOne(`#..#
