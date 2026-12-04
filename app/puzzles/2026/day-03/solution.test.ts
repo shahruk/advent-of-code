@@ -73,7 +73,79 @@ describe("2026 day 3", () => {
     ).toEqual(30);
   });
 
-  it.todo("partTwo returns the expected result for the sample", () => {
-    expect(partTwo(sampleInput).result).toEqual(undefined);
+  it.only("partTwo returns the expected result for the sample", () => {
+    expect(partTwo(sampleInput).result).toEqual(1);
+
+    expect(
+      partTwo(`#...#
+.....
+.....
+.....
+#...#`).result
+    ).toEqual(1);
+
+    expect(
+      partTwo(`.#...
+....#
+.....
+#....
+...#.`).result
+    ).toEqual(1);
+
+    expect(
+      partTwo(`..#..
+.....
+#...#
+.....
+..#..`).result
+    ).toEqual(1);
+
+    expect(
+      partTwo(`....#..
+.......
+#......
+.......
+......#
+.......
+..#....`).result
+    ).toEqual(1);
+
+    expect(
+      partTwo(`#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#`).result
+    ).toEqual(6);
+
+    expect(
+      partTwo(`..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..`).result
+    ).toEqual(6);
+
+    expect(
+      partTwo(`#.###
+.##.#
+##.##
+.#.#.
+.##.#`).result
+    ).toEqual(5);
+
+    expect(
+      partTwo(`#######
+#######
+#######
+#######
+#######
+#######
+#######`).result
+    ).toEqual(196);
   });
 });
