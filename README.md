@@ -45,13 +45,15 @@ Solutions run in a Web Worker, so slow puzzles don't freeze the page and can be 
 
 ## Deployment
 
-The site is hosted on [Cloudflare Pages](https://pages.cloudflare.com/), connected directly to this GitHub repository. Every push to the `release` branch triggers a production deploy, and other branches get preview deploys.
+The site is hosted on Cloudflare as a static-assets Worker, connected directly to this GitHub repository. Every push to the `release` branch triggers a production deploy.
 
-Cloudflare Pages build settings:
+Cloudflare build settings:
 
 - Production branch: `release`
 - Build command: `npm run build`
-- Build output directory: `build/client`
+- Deploy command: `npx wrangler deploy`
+
+`wrangler.jsonc` tells Cloudflare to upload `build/client` as static files. Without it, `wrangler deploy` auto-detects React Router and tries to build a server-rendered app, which fails because this site is static.
 
 Every page (the home page and each year/day) is pre-rendered to its own HTML file at build time, so puzzle URLs like `/2025/day/1` load directly and work on refresh. Unknown URLs fall back to `404.html`, which shows the site's "not found" page.
 

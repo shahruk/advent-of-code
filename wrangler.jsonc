@@ -1,0 +1,11 @@
+// Cloudflare Workers config: serve the pre-rendered static site in build/client.
+// Having this file stops `wrangler deploy` from auto-configuring the project as a server-rendered app.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "advent-of-code",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "./build/client",
+    "not_found_handling": "404-page",
+  },
+}
