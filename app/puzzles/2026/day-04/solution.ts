@@ -5,12 +5,18 @@ export const isRepeatingFragment = (needle: string, haystack: string): boolean =
   let pointer = 0;
   while (pointer < haystack.length) {
     let needlePointer = pointer % needle.length;
-    if (needle[pointer] == "?") pointer++;
-    if (haystack[pointer] !== "?" && needle[needlePointer] !== haystack[pointer]) {
+    if (needle[needlePointer] == "?") {
+      if (haystack[pointer] !== "?") {
+        needle = `${needle.slice(0, needlePointer)}${haystack[pointer]}${needle.slice(needlePointer + 1)}`
+      }
+      pointer++;
+    } else if (haystack[pointer] == "?") pointer++;
+    else if (needle[needlePointer] !== haystack[pointer]) {
       result = false;
       pointer = haystack.length;
+    } else {
+      pointer++;
     }
-    pointer++;
   }
   return result;
 };
@@ -39,14 +45,14 @@ export const findMinimumToComplete = (haystack: string): string[] => {
         knownLetters.map((letter) => newCandidates.push(letter));
       } else {
         candidates.map((candidate) => {
-          knownLetters.map((letter) => newCandidates.push(candidate + letter));
+          newCandidates.push(candidate + haystack[i]);
+          // knownLetters.map((letter) => newCandidates.push(candidate + letter));
         });
       }
     } else {
       if (!candidates.length) {
         newCandidates.push(haystack[i]);
       } else {
-        // console.log(candidates.length);
         candidates.map((candidate) => {
           newCandidates.push(candidate + haystack[i]);
         });
@@ -58,7 +64,7 @@ export const findMinimumToComplete = (haystack: string): string[] => {
         result.push(candidate);
       }
     });
-
+    
     if (result.length) {
       i = haystack.length;
     }

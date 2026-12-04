@@ -9,8 +9,10 @@ describe("2026 day 4", () => {
       expect(isRepeatingFragment("rgbrgbrgbr", "rgbrgbrgbr")).toEqual(true);
       expect(isRepeatingFragment("rgb", "?gbrg?rgb?")).toEqual(true);
       expect(isRepeatingFragment("rg", "?gbrg?rgb?")).toEqual(false);
-
+      expect(isRepeatingFragment('v', '?rv')).toEqual(false);
+      expect(isRepeatingFragment('vr', '?rv')).toEqual(true);
       expect(isRepeatingFragment("r?r", "?x?")).toEqual(true);
+      expect(isRepeatingFragment('r?ovbrgogryybvro', 'rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r')).toEqual(true);
     });
   });
 
@@ -33,7 +35,7 @@ describe("2026 day 4", () => {
     expect(partOne(sampleInput).result).toEqual(16);
   });
 
-  it.todo("partTwo returns the expected result for the sample", () => {
+  it("partTwo returns the expected result for the sample", () => {
     expect(partTwo(`rro??
 ?g
 ?g???
