@@ -45,8 +45,29 @@ export const partOne = (userInput: string): PuzzleSolutionMetadata => {
   return { result, messages: [], benchmark: performance.now() - benchmark };
 };
 
-export const partTwo = (_userInput: string): PuzzleSolutionMetadata => {
+export const partTwo = (userInput: string): PuzzleSolutionMetadata => {
   const benchmark = performance.now();
+  const buttons = userInput.split(' ');
+  const queue: string[][] = buttons.map(button => [button]);
+  const allDigits: {[key: string]: boolean} = {};
+  let iterations = 0;
+  while (queue.length > 0) {
+    const buttonPress = queue.pop() as string[];
+    const buttonsPressedSaved = [...buttonPress];
+    let value = 0;
+    // calculate the current value
+    while (buttonPress.length) {
+      const button = buttonPress.shift() as string;
+      value = calculateButtonPress(button, value);
+      allDigits[value] = true;
+    }
+    buttons.map(button => {
+      let nextValue = calculateButtonPress(button, value);
+      if (nextValue.toString().length > 4 || allDigits[nextValue]) return;
+      queue.push([...buttonsPressedSaved, button]);
+    });
+  }
   let result = 0;
+  Object.keys(allDigits).map(key => result += parseInt(key));
   return { result, messages: [], benchmark: performance.now() - benchmark };
 };
