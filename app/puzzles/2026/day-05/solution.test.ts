@@ -8,7 +8,7 @@ describe("2026 day 5", () => {
       expect(calculateButtonPress("[3]", 0)).toEqual(3);
     });
 
-    it.only("[3] appends 3 to 3", () => {
+    it("[3] appends 3 to 3", () => {
       expect(calculateButtonPress("[3]", 3)).toEqual(33);
     });
 

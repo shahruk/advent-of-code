@@ -27,7 +27,21 @@ export const calculateButtonPress = (button: string, value: number): number => {
 export const partOne = (userInput: string): PuzzleSolutionMetadata => {
   const benchmark = performance.now();
   const buttons = userInput.split(' ');
+  const queue: string[][] = buttons.map(button => [button]);
+  const allDigits: {[key: string]: boolean} = {};
+  while (queue.length > 0) {
+    const buttonPress = queue.pop() as string[];
+    if (buttonPress.length === 3) {
+      let value = 0;
+      while (buttonPress.length) {
+        const button = buttonPress.shift() as string;
+        value = calculateButtonPress(button, value)
+        allDigits[value] = true;
+      }
+    } else buttons.map(button => queue.push([...buttonPress, button]))
+  }
   let result = 0;
+  Object.keys(allDigits).map(key => result += parseInt(key));
   return { result, messages: [], benchmark: performance.now() - benchmark };
 };
 
