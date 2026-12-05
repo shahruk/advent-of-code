@@ -9,7 +9,7 @@ const metadata: PuzzleMetadata[] = [
     srcUrl: `https://adventofcode.com/2026/day/5`,
     solution: partOne,
     prompt: `
---- Day 5: TODO ---
+--- Day 5: Rhythmic Factory ---
 `,
     sampleInput,
   },
@@ -17,7 +17,7 @@ const metadata: PuzzleMetadata[] = [
     srcUrl: `https://adventofcode.com/2026/day/5#part2`,
     solution: partTwo,
     prompt: `
---- Day 5: TODO ---
+--- Day 5: Part Two ---
 `,
     sampleInput,
   },
