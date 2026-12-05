@@ -64,6 +64,7 @@ export const partTwo = (userInput: string): PuzzleSolutionMetadata => {
     buttons.map((button) => {
       let nextValue = calculateButtonPress(button, value);
       if (nextValue.toString().length > 4 || allDigits[nextValue]) return;
+      allDigits[nextValue] = true;
       queue.push([...buttonsPressedSaved, button]);
     });
   }
