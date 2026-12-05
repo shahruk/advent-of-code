@@ -48,24 +48,16 @@ export const partOne = (userInput: string): PuzzleSolutionMetadata => {
 export const partTwo = (userInput: string): PuzzleSolutionMetadata => {
   const benchmark = performance.now();
   const buttons = userInput.split(" ");
-  const queue: string[][] = buttons.map((button) => [button]);
+  const queue: number[] = buttons.map((button) => calculateButtonPress(button, 0));
   const allDigits: { [key: string]: boolean } = {};
   let iterations = 0;
   while (queue.length > 0) {
-    const buttonPress = queue.pop() as string[];
-    const buttonsPressedSaved = [...buttonPress];
-    let value = 0;
-    // calculate the current value
-    while (buttonPress.length) {
-      const button = buttonPress.shift() as string;
-      value = calculateButtonPress(button, value);
-      allDigits[value] = true;
-    }
+    let value = queue.pop() as number;
     buttons.map((button) => {
       let nextValue = calculateButtonPress(button, value);
       if (nextValue.toString().length > 4 || allDigits[nextValue]) return;
       allDigits[nextValue] = true;
-      queue.push([...buttonsPressedSaved, button]);
+      queue.push(nextValue);
     });
   }
   let result = 0;
