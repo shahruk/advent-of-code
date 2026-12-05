@@ -50,7 +50,6 @@ export const partTwo = (userInput: string): PuzzleSolutionMetadata => {
   const buttons = userInput.split(" ");
   const queue: number[] = buttons.map((button) => calculateButtonPress(button, 0));
   const allDigits: { [key: string]: boolean } = {};
-  let iterations = 0;
   while (queue.length > 0) {
     let value = queue.pop() as number;
     buttons.map((button) => {
