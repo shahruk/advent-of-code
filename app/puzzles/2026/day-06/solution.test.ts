@@ -3,8 +3,8 @@ import { getAllPairings, partOne, partTwo } from "./solution";
 import { sampleInput } from ".";
 
 describe("2026 day 6", () => {
-  describe('getAllPairings', () => {
-    it('returns the correct value', () => {
+  describe("getAllPairings", () => {
+    it("returns the correct value", () => {
       expect(getAllPairings(sampleInput)).toEqual({
         "1": new Set(["4", "6", "3"]),
         "2": new Set(["5", "9"]),
@@ -16,8 +16,8 @@ describe("2026 day 6", () => {
         "8": new Set(["7", "6", "3"]),
         "9": new Set(["6", "2", "4"]),
       });
-    })
-  })
+    });
+  });
   it("partOne returns the expected result for the sample", () => {
     expect(partOne(sampleInput).result).toEqual(6);
   });
