@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import { getAllPairings, partOne, partTwo } from "./solution";
+import { sampleInput } from ".";
+
+describe("2026 day 6", () => {
+  describe('getAllPairings', () => {
+    it('returns the correct value', () => {
+      expect(getAllPairings(sampleInput)).toEqual({
+        "1": new Set(["4", "6", "3"]),
+        "2": new Set(["5", "9"]),
+        "3": new Set(["1", "8"]),
+        "4": new Set(["1", "9"]),
+        "5": new Set(["7", "6", "2"]),
+        "6": new Set(["9", "8", "1", "5"]),
+        "7": new Set(["8", "5"]),
+        "8": new Set(["7", "6", "3"]),
+        "9": new Set(["6", "2", "4"]),
+      });
+    })
+  })
+  it("partOne returns the expected result for the sample", () => {
+    expect(partOne(sampleInput).result).toEqual(6);
+  });
+
+  it.todo("partTwo returns the expected result for the sample", () => {
+    expect(partTwo(sampleInput).result).toEqual(undefined);
+  });
+});
