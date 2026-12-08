@@ -152,12 +152,52 @@ export const partTwo = (userInput: string): PuzzleSolutionMetadata => {
   const mappings: Mappings = getAllPairings(userInput);
   const mappingKeys = Object.keys(mappings);
   const [corners, edges, inners, length] = findPartsOfMap(mappings, mappingKeys);
-  const coordinates: { [key: string]: number[] } = {
+  const _coordinates: { [key: string]: number[] } = {
     '1': [47, 30],
     '2': [29, 59],
     '3': [56, 35]
   };
+
+  let visited: {[key: string]: boolean } = {};
   
+  const grid: string[][] = [];
+  for(let i = 0; i < length; i++) {
+    for(let j = 0; j < length; j++) {
+      if (!grid[i]) grid[i] = [];
+      grid[i][j] = '';
+    }
+  }
+
+  let coordinates = [0, 0];
+  let pointer = corners[0];
+  grid[0][0] = corners[0];
+  let movements = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  let movementDirectionPointer = 0;
+  for(let iterations = 1; iterations < (length - 1) * 4; iterations++) {
+    let paths = [...mappings[pointer]].filter(connection => [...corners, ...edges].includes(connection) && !visited[connection]);
+    pointer = paths[0];
+    visited[pointer] = true;
+    coordinates = [coordinates[0] + movements[movementDirectionPointer][0], coordinates[1] + movements[movementDirectionPointer][1]];
+    grid[coordinates[0]][coordinates[1]] = pointer;
+    
+    if (mappings[pointer].size == 2) {
+      movementDirectionPointer++;
+    }
+  }
+
+  console.log(grid);
+
+  let starting = corners[0];
+  let coordinateY = 0;
+  let coordinateX = 0;
+
+  grid[coordinateY][coordinateX] = starting;
+  let connections = [...mappings[starting]].filter(connection => edges.includes(connection) && !visited[connection]);
+  
+
+  
+
+
   const findAllPossibleCoordinates = (path: string[]) => {
     let currentY = coordinates[path[0]][0];
     let currentX = coordinates[path[0]][1];
@@ -202,28 +242,32 @@ export const partTwo = (userInput: string): PuzzleSolutionMetadata => {
 
 
   const allPoints = [...corners, ...edges, ...inners];
-  allPoints.map(item => {
-    let tower1 = findPathBetween(mappings, new Set(allPoints), '1', item);
-    let tower2 = findPathBetween(mappings, new Set(allPoints), '2', item);
-    let tower3 = findPathBetween(mappings, new Set(allPoints), '3', item);
 
-    let allResults: {[key: string]: number} = {};
-
-    [tower1, tower2, tower3].map(tower => findAllPossibleCoordinates(tower).map(coord => {
-      let key = coord.join(',');
-      if (!allResults[key]) {
-        allResults[key] = 1;
-      } else {
-        allResults[key]++;
-      }
-    }));
-
-    Object.keys(allResults).sort((a, b) => allResults[b] - allResults[a]).map(top => {
-      if (allResults[top] > 1) console.log(allResults[top], top)
-    })
+  // Arbitrarily define [0, 0]
 
 
-  });
+  // allPoints.map(item => {
+  //   let tower1 = findPathBetween(mappings, new Set(allPoints), '1', item);
+  //   let tower2 = findPathBetween(mappings, new Set(allPoints), '2', item);
+  //   let tower3 = findPathBetween(mappings, new Set(allPoints), '3', item);
+
+  //   let allResults: {[key: string]: number} = {};
+
+  //   [tower1, tower2, tower3].map(tower => findAllPossibleCoordinates(tower).map(coord => {
+  //     let key = coord.join(',');
+  //     if (!allResults[key]) {
+  //       allResults[key] = 1;
+  //     } else {
+  //       allResults[key]++;
+  //     }
+  //   }));
+
+  //   Object.keys(allResults).sort((a, b) => allResults[b] - allResults[a]).map(top => {
+  //     if (allResults[top] > 1) console.log(allResults[top], top)
+  //   })
+
+
+  // });
 
 
 
