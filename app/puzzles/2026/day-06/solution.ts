@@ -171,6 +171,7 @@ export const partTwo = (userInput: string): PuzzleSolutionMetadata => {
   let coordinates = [0, 0];
   let pointer = corners[0];
   grid[0][0] = corners[0];
+  visited[pointer] = true;
   let movements = [[1, 0], [0, 1], [-1, 0], [0, -1]];
   let movementDirectionPointer = 0;
   for(let iterations = 1; iterations < (length - 1) * 4; iterations++) {
@@ -185,102 +186,39 @@ export const partTwo = (userInput: string): PuzzleSolutionMetadata => {
     }
   }
 
-  console.log(grid);
+  movementDirectionPointer = 0;
+  coordinates = [coordinates[0] + movements[movementDirectionPointer][0], coordinates[1] + movements[movementDirectionPointer][1]];
 
-  let starting = corners[0];
-  let coordinateY = 0;
-  let coordinateX = 0;
-
-  grid[coordinateY][coordinateX] = starting;
-  let connections = [...mappings[starting]].filter(connection => edges.includes(connection) && !visited[connection]);
-  
-
-  
-
-
-  const findAllPossibleCoordinates = (path: string[]) => {
-    let currentY = coordinates[path[0]][0];
-    let currentX = coordinates[path[0]][1];
-    let visited: {[key: string]: boolean } = {};
-    let results = [[[currentY, currentX]]];
-    let oldConnections = mappings[path[0]];
+  while (grid[coordinates[0]][coordinates[1]] === '') {
+    let nearbyPoints: string[] = [grid[coordinates[0] - 1][coordinates[1]], grid[coordinates[0] + 1][coordinates[1]], grid[coordinates[0]][coordinates[1] - 1], grid[coordinates[0]][coordinates[1]+ 1]].filter(item => item);
     
-    for(let i = 1; i < path.length; i++) {
-      let newResults: number[][][] = [];
-      let newConnections = mappings[path[i]];
-      if (results.length === 1 && i === 1) {
-        results.map(possibleCoordinate => {
-          newResults.push([...[[currentY, currentX]], ...[[currentY + 1, currentX]]]);
-          newResults.push([...[[currentY, currentX]], ...[[currentY, currentX + 1]]]);
-          newResults.push([...[[currentY, currentX]], ...[[currentY - 1, currentX]]]);
-          newResults.push([...[[currentY, currentX]], ...[[currentY, currentX - 1]]]);
-        });
-      } else {
-        results.map(possibleCoordinate => {
-          let lastCoordinates = possibleCoordinate[possibleCoordinate.length - 1];
-          let direction = [lastCoordinates[0] - possibleCoordinate[possibleCoordinate.length - 2][0], lastCoordinates[1] - possibleCoordinate[possibleCoordinate.length - 2][1]];
-          if (newConnections.size == oldConnections.size) {
-            // continue trajectory
-            let exploreCoord = [lastCoordinates[0] + direction[0], lastCoordinates[1] + direction[1]];
-            newResults.push([[...lastCoordinates], [...exploreCoord]]);
-          } else {
-            let exploreCoord = [lastCoordinates[0] + direction[1], lastCoordinates[1] + direction[0]];
-            newResults.push([[...lastCoordinates], [...exploreCoord]]);
-            exploreCoord = [lastCoordinates[0] - direction[1], lastCoordinates[1] - direction[0]];
-            newResults.push([[...lastCoordinates], [...exploreCoord]]);
-          }
-        });
-      }
-      oldConnections = newConnections;
-      results = newResults;
+    let connectionsToCheck = new Set(mappings[nearbyPoints[0]]);
+    nearbyPoints.map(point => {
+      [...connectionsToCheck].map(item => {
+        if (!mappings[point].has(item) || visited[item]) {
+          connectionsToCheck.delete(item);
+        }
+      });
+    });
+    grid[coordinates[0]][coordinates[1]] = [...connectionsToCheck][0];
+
+    if (['1', '2', '3', '2026'].includes(grid[coordinates[0]][coordinates[1]])) {
+      console.log(coordinates, grid[coordinates[0]][coordinates[1]])
     }
 
-    return results;
+    visited[[...connectionsToCheck][0]] = true;
 
-  };
- 
+    if (grid[coordinates[0] + movements[movementDirectionPointer][0]][coordinates[1] + movements[movementDirectionPointer][1]] != '') {
+      movementDirectionPointer = (movementDirectionPointer + 1) % 4;
+    }
+    coordinates = [coordinates[0] + movements[movementDirectionPointer][0], coordinates[1] + movements[movementDirectionPointer][1]];
+  }
 
-
-  const allPoints = [...corners, ...edges, ...inners];
-
-  // Arbitrarily define [0, 0]
-
-
-  // allPoints.map(item => {
-  //   let tower1 = findPathBetween(mappings, new Set(allPoints), '1', item);
-  //   let tower2 = findPathBetween(mappings, new Set(allPoints), '2', item);
-  //   let tower3 = findPathBetween(mappings, new Set(allPoints), '3', item);
-
-  //   let allResults: {[key: string]: number} = {};
-
-  //   [tower1, tower2, tower3].map(tower => findAllPossibleCoordinates(tower).map(coord => {
-  //     let key = coord.join(',');
-  //     if (!allResults[key]) {
-  //       allResults[key] = 1;
-  //     } else {
-  //       allResults[key]++;
-  //     }
-  //   }));
-
-  //   Object.keys(allResults).sort((a, b) => allResults[b] - allResults[a]).map(top => {
-  //     if (allResults[top] > 1) console.log(allResults[top], top)
-  //   })
-
-
-  // });
-
+  // console.log(grid, 'ended at', coordinates, grid[coordinates[0]][coordinates[1]]);
 
 
   
 
-  
-  // console.log(findPathBetween(mappings, [...edges, ...corners], corners[0], corners[1]));
-
-  // console.log(findPathBetween(mappings, [...edges, ...corners], corners[0], corners[2]));
-
-  // console.log(findPathBetween(mappings, [...edges, ...corners], corners[0], corners[3]));
-
-  // console.log('path:', nodes);
 
   return { result, messages: [], benchmark: performance.now() - benchmark };
 };
