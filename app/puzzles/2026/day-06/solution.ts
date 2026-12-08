@@ -77,18 +77,27 @@ const exploreRecursivePath = (
   return queue;
 };
 
+const findPartsOfMap = (mappings: Mappings, mappingKeys: string[]): [string[], string[], string[], number] => {
+  let corners: string[] = [];
+  let edges: string[] = [];
+  let inners: string[] = [];
+  const length = Math.sqrt(mappingKeys.length);
+  mappingKeys.map(key => {
+    if (mappings[key].size === 2) corners.push(key);
+    if (mappings[key].size === 3) edges.push(key);
+    if (mappings[key].size === 4) inners.push(key);
+  });
+  return [corners, edges, inners, length];
+};
+
 export const partOne = (userInput: string): PuzzleSolutionMetadata => {
   const benchmark = performance.now();
   let result = 0;
-  let mappings: Mappings = getAllPairings(userInput);
+  const mappings: Mappings = getAllPairings(userInput);
   const mappingKeys = Object.keys(mappings);
-  let length = Math.sqrt(mappingKeys.length);
-  let midpoint = Math.floor(length / 2);
-  let corners = mappingKeys.filter((key) => mappings[key].size == 2);
-  let edges = mappingKeys.filter((key) => mappings[key].size == 3);
-  let inners = mappingKeys.filter((key) => mappings[key].size == 4);
-
-  let trackVisitedEndpoints: { [key: string]: number } = {};
+  const [corners, edges, inners, length] = findPartsOfMap(mappings, mappingKeys);
+  const midpoint = Math.floor(length / 2);
+  const trackVisitedEndpoints: { [key: string]: number } = {};
   let currentMax = 0;
   corners.map((corner) => {
     let midEdge = exploreLinearPath(mappings, [...edges], corner, midpoint);
@@ -111,8 +120,123 @@ export const partOne = (userInput: string): PuzzleSolutionMetadata => {
   return { result, messages: [], benchmark: performance.now() - benchmark };
 };
 
-export const partTwo = (_userInput: string): PuzzleSolutionMetadata => {
+const findPathBetween = (mappings: Mappings, nodesToVisit: Set<string>, point1: string, point2: string): string[] => {
+  let results: string[] = [];
+  let paths = [[point1]];
+  let visited: {[key: string]: number} = {};
+  if (point1 === point2) return paths[0];
+  
+  visited[point1] = 1;
+  while (!results.length) {
+    let newPaths: string[][] = [];
+    paths.forEach((path, index) => {
+      let connections = [...mappings[path[path.length - 1]]].filter(node => nodesToVisit.has(node) && (!visited[node]));
+      connections.map(node => {
+        const newPath = [...path, node];
+        newPaths.push(newPath);
+        visited[node] = newPath.length;
+        if (node === point2) {
+          results = newPath;
+        }
+      });
+    })
+    paths = newPaths;
+  }
+
+  return results;
+};
+
+export const partTwo = (userInput: string): PuzzleSolutionMetadata => {
   const benchmark = performance.now();
   let result = 0;
+  const mappings: Mappings = getAllPairings(userInput);
+  const mappingKeys = Object.keys(mappings);
+  const [corners, edges, inners, length] = findPartsOfMap(mappings, mappingKeys);
+  const coordinates: { [key: string]: number[] } = {
+    '1': [47, 30],
+    '2': [29, 59],
+    '3': [56, 35]
+  };
+  
+  const findAllPossibleCoordinates = (path: string[]) => {
+    let currentY = coordinates[path[0]][0];
+    let currentX = coordinates[path[0]][1];
+    let visited: {[key: string]: boolean } = {};
+    let results = [[[currentY, currentX]]];
+    let oldConnections = mappings[path[0]];
+    
+    for(let i = 1; i < path.length; i++) {
+      let newResults: number[][][] = [];
+      let newConnections = mappings[path[i]];
+      if (results.length === 1 && i === 1) {
+        results.map(possibleCoordinate => {
+          newResults.push([...[[currentY, currentX]], ...[[currentY + 1, currentX]]]);
+          newResults.push([...[[currentY, currentX]], ...[[currentY, currentX + 1]]]);
+          newResults.push([...[[currentY, currentX]], ...[[currentY - 1, currentX]]]);
+          newResults.push([...[[currentY, currentX]], ...[[currentY, currentX - 1]]]);
+        });
+      } else {
+        results.map(possibleCoordinate => {
+          let lastCoordinates = possibleCoordinate[possibleCoordinate.length - 1];
+          let direction = [lastCoordinates[0] - possibleCoordinate[possibleCoordinate.length - 2][0], lastCoordinates[1] - possibleCoordinate[possibleCoordinate.length - 2][1]];
+          if (newConnections.size == oldConnections.size) {
+            // continue trajectory
+            let exploreCoord = [lastCoordinates[0] + direction[0], lastCoordinates[1] + direction[1]];
+            newResults.push([[...lastCoordinates], [...exploreCoord]]);
+          } else {
+            let exploreCoord = [lastCoordinates[0] + direction[1], lastCoordinates[1] + direction[0]];
+            newResults.push([[...lastCoordinates], [...exploreCoord]]);
+            exploreCoord = [lastCoordinates[0] - direction[1], lastCoordinates[1] - direction[0]];
+            newResults.push([[...lastCoordinates], [...exploreCoord]]);
+          }
+        });
+      }
+      oldConnections = newConnections;
+      results = newResults;
+    }
+
+    return results;
+
+  };
+ 
+
+
+  const allPoints = [...corners, ...edges, ...inners];
+  allPoints.map(item => {
+    let tower1 = findPathBetween(mappings, new Set(allPoints), '1', item);
+    let tower2 = findPathBetween(mappings, new Set(allPoints), '2', item);
+    let tower3 = findPathBetween(mappings, new Set(allPoints), '3', item);
+
+    let allResults: {[key: string]: number} = {};
+
+    [tower1, tower2, tower3].map(tower => findAllPossibleCoordinates(tower).map(coord => {
+      let key = coord.join(',');
+      if (!allResults[key]) {
+        allResults[key] = 1;
+      } else {
+        allResults[key]++;
+      }
+    }));
+
+    Object.keys(allResults).sort((a, b) => allResults[b] - allResults[a]).map(top => {
+      if (allResults[top] > 1) console.log(allResults[top], top)
+    })
+
+
+  });
+
+
+
+  
+
+  
+  // console.log(findPathBetween(mappings, [...edges, ...corners], corners[0], corners[1]));
+
+  // console.log(findPathBetween(mappings, [...edges, ...corners], corners[0], corners[2]));
+
+  // console.log(findPathBetween(mappings, [...edges, ...corners], corners[0], corners[3]));
+
+  // console.log('path:', nodes);
+
   return { result, messages: [], benchmark: performance.now() - benchmark };
 };
