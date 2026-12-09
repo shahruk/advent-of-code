@@ -23,7 +23,7 @@ const metadata: PuzzleMetadata[] = [
     srcUrl: `https://adventofcode.com/2026/day/6#part2`,
     solution: partTwo,
     prompt: `
---- Day 6: TODO ---
+--- Day 6: Part Two ---
 `,
     sampleInput,
   },

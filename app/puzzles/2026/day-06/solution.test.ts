@@ -23,17 +23,24 @@ describe("2026 day 6", () => {
   });
 
   it("partTwo returns the expected result for the sample", () => {
-    expect(partTwo(`7-8
+    expect(
+      partTwo(
+        `7-8
 6-9,8
 1-4,6
 5-7,6,2
 9-2,4
 3-1
-8-3`, '7', {
-  '1': [11,20],
-  '2': [10,22],
-  '3': [12,20],
-  '7': []
-}).result).toEqual(`12,22`);
-  });2
+8-3`,
+        "7",
+        {
+          "1": [11, 20],
+          "2": [10, 22],
+          "3": [12, 20],
+          "7": [],
+        }
+      ).result
+    ).toEqual(`12,22`);
+  });
+  2;
 });
