@@ -20,7 +20,7 @@ Each `solution.ts` exports a `partOne` and `partTwo` function that takes the puz
 - `messages` (optional): log lines that walk through the solution step by step
 - `benchmark`: how long the solution took in milliseconds, which the website displays
 
-Solutions run in a Web Worker, so slow puzzles don't freeze the page and can be cancelled.
+Solutions run directly in the page when you press Run, so `console.log` output appears in the browser console.
 
 ## Commands
 

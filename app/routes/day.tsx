@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { data } from "react-router";
 import type { Route } from "./+types/day";
 import { Button } from "~/components/ui/button";
@@ -5,7 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { SolutionArea } from "~/components/solution-area";
 import { dayFolder, loadPuzzle } from "~/puzzles";
 import { GITHUB_BRANCH, GITHUB_REPO_URL } from "~/lib/site";
-import type { PuzzlePart } from "~/lib/types";
+import type { PuzzlePart, PuzzleSolutionHandler } from "~/lib/types";
 
 // Runs at build time (pre-rendering), so only puzzle text is sent to the page, never solution code.
 export async function loader({ params }: Route.LoaderArgs) {
@@ -30,6 +31,13 @@ export default function PuzzleDayPage({ loaderData }: Route.ComponentProps) {
 
 function PuzzleDay({ year, day, parts }: { year: number; day: number; parts: PuzzlePart[] }) {
   const sourceUrl = `${GITHUB_REPO_URL}/tree/${GITHUB_BRANCH}/app/puzzles/${dayFolder(year, day)}`;
+  const [userValues, setUserValues] = useState(parts.map((part) => part.sampleInput));
+  // Solution code isn't part of the pre-rendered page, so load it in the browser.
+  const [solutions, setSolutions] = useState<PuzzleSolutionHandler[]>();
+
+  useEffect(() => {
+    loadPuzzle(year, day).then((puzzle) => setSolutions(puzzle?.map((part) => part.solution)));
+  }, [year, day]);
 
   return (
     <div className="flex w-full min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
@@ -66,7 +74,19 @@ function PuzzleDay({ year, day, parts }: { year: number; day: number; parts: Puz
                   </h2>
                   {part.prompt.trim()}
                 </pre>
-                <SolutionArea year={year} day={day} part={index} sampleInput={part.sampleInput} />
+                {solutions?.[index] && (
+                  <SolutionArea
+                    defaultValue={userValues[index]}
+                    solutionHandler={solutions[index]}
+                    onUserInputChanged={(value: string) => {
+                      if (value !== undefined) {
+                        let newUserValues = [...userValues];
+                        newUserValues[index] = value;
+                        setUserValues(newUserValues);
+                      }
+                    }}
+                  />
+                )}
               </div>
             </TabsContent>
           ))}
