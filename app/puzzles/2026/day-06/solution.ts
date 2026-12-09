@@ -1,7 +1,7 @@
 import type { PuzzleSolutionMetadata } from "~/lib/types";
 
 type Mappings = { [key: string]: Set<string> };
-
+type Shape = {corners: string[], edges: string[], inners: string[], length: number};
 const fillConnection = (oldMappings: Mappings, key: string, connections: string[]) => {
   let mappings = { ...oldMappings };
   if (!mappings[key]) {
@@ -77,7 +77,7 @@ const exploreRecursivePath = (
   return queue;
 };
 
-const findPartsOfMap = (mappings: Mappings, mappingKeys: string[]): [string[], string[], string[], number] => {
+const findPartsOfMap = (mappings: Mappings, mappingKeys: string[]): Shape => {
   let corners: string[] = [];
   let edges: string[] = [];
   let inners: string[] = [];
@@ -87,7 +87,7 @@ const findPartsOfMap = (mappings: Mappings, mappingKeys: string[]): [string[], s
     if (mappings[key].size === 3) edges.push(key);
     if (mappings[key].size === 4) inners.push(key);
   });
-  return [corners, edges, inners, length];
+  return {corners, edges, inners, length};
 };
 
 export const partOne = (userInput: string): PuzzleSolutionMetadata => {
@@ -95,7 +95,7 @@ export const partOne = (userInput: string): PuzzleSolutionMetadata => {
   let result = 0;
   const mappings: Mappings = getAllPairings(userInput);
   const mappingKeys = Object.keys(mappings);
-  const [corners, edges, inners, length] = findPartsOfMap(mappings, mappingKeys);
+  const {corners, edges, inners, length} = findPartsOfMap(mappings, mappingKeys);
   const midpoint = Math.floor(length / 2);
   const trackVisitedEndpoints: { [key: string]: number } = {};
   let currentMax = 0;
@@ -146,78 +146,97 @@ const findPathBetween = (mappings: Mappings, nodesToVisit: Set<string>, point1: 
   return results;
 };
 
-export const partTwo = (userInput: string): PuzzleSolutionMetadata => {
-  const benchmark = performance.now();
-  let result = 0;
-  const mappings: Mappings = getAllPairings(userInput);
-  const mappingKeys = Object.keys(mappings);
-  const [corners, edges, inners, length] = findPartsOfMap(mappings, mappingKeys);
-  const _coordinates: { [key: string]: number[] } = {
-    '1': [47, 30],
-    '2': [29, 59],
-    '3': [56, 35]
-  };
-
-  let visited: {[key: string]: boolean } = {};
-  
+const generateGrid = (mappings: Mappings, shape: Shape, startingCorner: string, orientation = 1): [string[][], {[key: string]: number[]}] => {
+  const foundTargets: {[key: string]: number[]} = {};
+  const visited: {[key: string]: boolean } = {};
   const grid: string[][] = [];
-  for(let i = 0; i < length; i++) {
-    for(let j = 0; j < length; j++) {
+  for(let i = 0; i < shape.length; i++) {
+    for(let j = 0; j < shape.length; j++) {
       if (!grid[i]) grid[i] = [];
       grid[i][j] = '';
     }
   }
-
   let coordinates = [0, 0];
-  let pointer = corners[0];
-  grid[0][0] = corners[0];
+  let pointer = startingCorner;
+  grid[0][0] = startingCorner
   visited[pointer] = true;
   let movements = [[1, 0], [0, 1], [-1, 0], [0, -1]];
   let movementDirectionPointer = 0;
-  for(let iterations = 1; iterations < (length - 1) * 4; iterations++) {
-    let paths = [...mappings[pointer]].filter(connection => [...corners, ...edges].includes(connection) && !visited[connection]);
-    pointer = paths[0];
-    visited[pointer] = true;
-    coordinates = [coordinates[0] + movements[movementDirectionPointer][0], coordinates[1] + movements[movementDirectionPointer][1]];
-    grid[coordinates[0]][coordinates[1]] = pointer;
-    
-    if (mappings[pointer].size == 2) {
-      movementDirectionPointer++;
+    for(let iterations = 1; iterations < (shape.length - 1) * 4; iterations++) {
+      let paths = [...mappings[pointer]].filter(connection => [...shape.corners, ...shape.edges].includes(connection) && !visited[connection]);
+      if (orientation == -1 && paths.length > 1) {
+        pointer = paths[1];
+      } else {
+        pointer = paths[0];
+      }
+      visited[pointer] = true;
+      coordinates = [coordinates[0] + movements[movementDirectionPointer][0], coordinates[1] + movements[movementDirectionPointer][1]];
+      grid[coordinates[0]][coordinates[1]] = pointer;
+      
+      if (mappings[pointer].size == 2) {
+        movementDirectionPointer++;
+      }
     }
-  }
 
-  movementDirectionPointer = 0;
-  coordinates = [coordinates[0] + movements[movementDirectionPointer][0], coordinates[1] + movements[movementDirectionPointer][1]];
+    movementDirectionPointer = 0;
+    coordinates = [coordinates[0] + movements[movementDirectionPointer][0], coordinates[1] + movements[movementDirectionPointer][1]];
 
-  while (grid[coordinates[0]][coordinates[1]] === '') {
-    let nearbyPoints: string[] = [grid[coordinates[0] - 1][coordinates[1]], grid[coordinates[0] + 1][coordinates[1]], grid[coordinates[0]][coordinates[1] - 1], grid[coordinates[0]][coordinates[1]+ 1]].filter(item => item);
-    
-    let connectionsToCheck = new Set(mappings[nearbyPoints[0]]);
-    nearbyPoints.map(point => {
-      [...connectionsToCheck].map(item => {
-        if (!mappings[point].has(item) || visited[item]) {
-          connectionsToCheck.delete(item);
-        }
+    while (grid[coordinates[0]][coordinates[1]] === '') {
+      let nearbyPoints: string[] = [grid[coordinates[0] - 1][coordinates[1]], grid[coordinates[0] + 1][coordinates[1]], grid[coordinates[0]][coordinates[1] - 1], grid[coordinates[0]][coordinates[1]+ 1]].filter(item => item);
+      
+      let connectionsToCheck = new Set(mappings[nearbyPoints[0]]);
+      nearbyPoints.map(point => {
+        [...connectionsToCheck].map(item => {
+          if (!mappings[point].has(item) || visited[item]) {
+            connectionsToCheck.delete(item);
+          }
+        });
       });
-    });
-    grid[coordinates[0]][coordinates[1]] = [...connectionsToCheck][0];
+      grid[coordinates[0]][coordinates[1]] = [...connectionsToCheck][0];
 
-    if (['1', '2', '3', '2026'].includes(grid[coordinates[0]][coordinates[1]])) {
-      console.log(coordinates, grid[coordinates[0]][coordinates[1]])
+      if (['1', '2', '3', '2026'].includes(grid[coordinates[0]][coordinates[1]])) {
+        foundTargets[grid[coordinates[0]][coordinates[1]]] = coordinates;
+      }
+
+      visited[[...connectionsToCheck][0]] = true;
+
+      if (grid[coordinates[0] + movements[movementDirectionPointer][0]][coordinates[1] + movements[movementDirectionPointer][1]] != '') {
+        movementDirectionPointer = (movementDirectionPointer + 1) % 4;
+      }
+      coordinates = [coordinates[0] + movements[movementDirectionPointer][0], coordinates[1] + movements[movementDirectionPointer][1]];
     }
 
-    visited[[...connectionsToCheck][0]] = true;
 
-    if (grid[coordinates[0] + movements[movementDirectionPointer][0]][coordinates[1] + movements[movementDirectionPointer][1]] != '') {
-      movementDirectionPointer = (movementDirectionPointer + 1) % 4;
-    }
-    coordinates = [coordinates[0] + movements[movementDirectionPointer][0], coordinates[1] + movements[movementDirectionPointer][1]];
-  }
+    return [grid, foundTargets];
 
-  // console.log(grid, 'ended at', coordinates, grid[coordinates[0]][coordinates[1]]);
+};
+
+export const partTwo = (userInput: string): PuzzleSolutionMetadata => {
+  const targets: { [key: string]: number[] } = {
+    '1': [47, 30],
+    '2': [29, 59],
+    '3': [56, 35]
+  };
+  const benchmark = performance.now();
+  let result = 0;
+  const mappings: Mappings = getAllPairings(userInput);
+
+  const mappingKeys = Object.keys(mappings);
+  const shape = findPartsOfMap(mappings, mappingKeys);
+  const [gridGenerate, foundTargets] = generateGrid(mappings, shape, shape.corners[2], -1);
 
 
-  
+
+  // Translate grid
+  let translationY = targets[1][0] - foundTargets[1][0];
+  let translationX = targets[1][1] - foundTargets[1][1];
+
+  console.log('before:', foundTargets)
+  Object.keys(foundTargets).map(key => {
+    foundTargets[key] = [foundTargets[key][0] + translationY, foundTargets[key][1] + translationX];
+  });
+
+  console.log(foundTargets);
 
 
   return { result, messages: [], benchmark: performance.now() - benchmark };
