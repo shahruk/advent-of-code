@@ -146,7 +146,7 @@ const findPathBetween = (mappings: Mappings, nodesToVisit: Set<string>, point1: 
   return results;
 };
 
-const generateGrid = (mappings: Mappings, shape: Shape, startingCorner: string, orientation = 1): [string[][], {[key: string]: number[]}] => {
+const generateGrid = (mappings: Mappings, targetsArr: string[], shape: Shape, startingCorner: string, orientation = 1): [string[][], {[key: string]: number[]}] => {
   const foundTargets: {[key: string]: number[]} = {};
   const visited: {[key: string]: boolean } = {};
   const grid: string[][] = [];
@@ -159,6 +159,9 @@ const generateGrid = (mappings: Mappings, shape: Shape, startingCorner: string, 
   let coordinates = [0, 0];
   let pointer = startingCorner;
   grid[0][0] = startingCorner
+  if (targetsArr.includes(grid[0][0])) {
+    foundTargets[grid[0][0]] = coordinates;
+  }
   visited[pointer] = true;
   let movements = [[1, 0], [0, 1], [-1, 0], [0, -1]];
   let movementDirectionPointer = 0;
@@ -172,15 +175,18 @@ const generateGrid = (mappings: Mappings, shape: Shape, startingCorner: string, 
       visited[pointer] = true;
       coordinates = [coordinates[0] + movements[movementDirectionPointer][0], coordinates[1] + movements[movementDirectionPointer][1]];
       grid[coordinates[0]][coordinates[1]] = pointer;
-      
+      if (targetsArr.includes(grid[coordinates[0]][coordinates[1]])) {
+        foundTargets[grid[coordinates[0]][coordinates[1]]] = coordinates;
+      }
       if (mappings[pointer].size == 2) {
         movementDirectionPointer++;
       }
     }
 
+
     movementDirectionPointer = 0;
     coordinates = [coordinates[0] + movements[movementDirectionPointer][0], coordinates[1] + movements[movementDirectionPointer][1]];
-
+    
     while (grid[coordinates[0]][coordinates[1]] === '') {
       let nearbyPoints: string[] = [grid[coordinates[0] - 1][coordinates[1]], grid[coordinates[0] + 1][coordinates[1]], grid[coordinates[0]][coordinates[1] - 1], grid[coordinates[0]][coordinates[1]+ 1]].filter(item => item);
       
@@ -194,7 +200,7 @@ const generateGrid = (mappings: Mappings, shape: Shape, startingCorner: string, 
       });
       grid[coordinates[0]][coordinates[1]] = [...connectionsToCheck][0];
 
-      if (['1', '2', '3', '2026'].includes(grid[coordinates[0]][coordinates[1]])) {
+      if (targetsArr.includes(grid[coordinates[0]][coordinates[1]])) {
         foundTargets[grid[coordinates[0]][coordinates[1]]] = coordinates;
       }
 
@@ -211,32 +217,43 @@ const generateGrid = (mappings: Mappings, shape: Shape, startingCorner: string, 
 
 };
 
-export const partTwo = (userInput: string): PuzzleSolutionMetadata => {
-  const targets: { [key: string]: number[] } = {
+export const partTwo = (userInput: string, targetKey = '2026', targets: { [key: string]: number[] } = {
     '1': [47, 30],
     '2': [29, 59],
     '3': [56, 35]
-  };
+  }): PuzzleSolutionMetadata => {
   const benchmark = performance.now();
-  let result = 0;
+  let result = '';
   const mappings: Mappings = getAllPairings(userInput);
 
   const mappingKeys = Object.keys(mappings);
   const shape = findPartsOfMap(mappings, mappingKeys);
-  const [gridGenerate, foundTargets] = generateGrid(mappings, shape, shape.corners[2], -1);
 
+  let foundMatching = false;
+  let orientation = 1;
+  while (!foundMatching) {
+    for(let i = 0; i < shape.corners.length; i++) {
+      const [gridGenerate, foundTargets] = generateGrid(mappings, Object.keys(targets), shape, shape.corners[i], orientation);
+      // Translate grid
+      if (!foundTargets[1]) {
+        console.log(i, orientation)
+      }
+      console.log(gridGenerate, foundTargets);
+      let translationY = targets[1][0] - foundTargets[1][0];
+      let translationX = targets[1][1] - foundTargets[1][1];
 
+      Object.keys(foundTargets).map(key => {
+        foundTargets[key] = [foundTargets[key][0] + translationY, foundTargets[key][1] + translationX];
+      });
+      if (foundTargets['1'].join(',') === targets['1'].join(',') && foundTargets['2'].join(',') === targets['2'].join(',')) {
+        result = foundTargets[targetKey].join(',');
+        foundMatching = true;
+        i = shape.corners.length;
+      }
+    }
+    orientation = -1;
+  }
 
-  // Translate grid
-  let translationY = targets[1][0] - foundTargets[1][0];
-  let translationX = targets[1][1] - foundTargets[1][1];
-
-  console.log('before:', foundTargets)
-  Object.keys(foundTargets).map(key => {
-    foundTargets[key] = [foundTargets[key][0] + translationY, foundTargets[key][1] + translationX];
-  });
-
-  console.log(foundTargets);
 
 
   return { result, messages: [], benchmark: performance.now() - benchmark };
